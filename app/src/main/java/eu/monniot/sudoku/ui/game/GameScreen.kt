@@ -172,27 +172,18 @@ fun GameScreen(
             }
 
             Posture.InnerLandscape -> {
-                // The board takes the full height (less the header); the controls panel
-                // keeps what's left, but never less than 320 dp.
-                val board = min(maxHeight - 52.dp - 8.dp - 16.dp, maxWidth - 320.dp - 16.dp)
-                // Timer card 76 + tools 64 + 2 gaps of 16, the rest for 3 rows of keys.
-                val keysHeight = min(92.dp * 3 + 10.dp * 2, maxHeight - 40.dp - 76.dp - 64.dp - 32.dp)
+                // As on the cover in landscape, the header lives in the controls panel
+                // and the board gets the rest of the window; the panel keeps at least 300 dp.
+                val board = min(maxHeight - 16.dp, maxWidth - 300.dp - 16.dp)
+                // Header 52 + timer card 76 + tools 64 + 3 gaps of 16, the rest for 3 rows of keys.
+                val keysHeight = min(92.dp * 3 + 10.dp * 2, maxHeight - 40.dp - 52.dp - 76.dp - 64.dp - 48.dp)
                 Row(root) {
+                    Box(Modifier.width(board + 16.dp).fillMaxHeight(), contentAlignment = Alignment.Center) { boardSlot(board) }
                     Column(
-                        Modifier.width(board + 16.dp).fillMaxHeight().padding(horizontal = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        GameHeader(
-                            game, settings, withTimer = false, timerSize = 18.sp, onBack = onBack, onTogglePause = togglePause,
-                            modifier = Modifier.width(board),
-                        )
-                        boardSlot(board)
-                    }
-                    Column(
-                        Modifier.weight(1f).fillMaxHeight().padding(start = 16.dp, top = 20.dp, end = 24.dp, bottom = 20.dp),
+                        Modifier.weight(1f).fillMaxHeight().padding(start = 12.dp, top = 20.dp, end = 20.dp, bottom = 20.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
                     ) {
+                        GameHeader(game, settings, withTimer = false, timerSize = 18.sp, onBack = onBack, onTogglePause = togglePause)
                         TimerCard(game, settings, togglePause)
                         Tools(game, settings, actions, grid = false, rowHeight = 64.dp, modifier = Modifier.fillMaxWidth())
                         Keypad(game, settings, actions::input, gap = 10.dp, digitSize = 36.sp, modifier = Modifier.fillMaxWidth().height(keysHeight))
