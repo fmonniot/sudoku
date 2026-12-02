@@ -154,6 +154,24 @@ fun GameScreen(
                 }
             }
 
+            Posture.InnerLandscape if maxHeight < 480.dp -> {
+                // A short landscape window, such as the cover screen turned sideways
+                // (~700×400 dp): the board takes the full height and the header moves
+                // into the controls panel, which keeps at least 280 dp.
+                val board = min(maxHeight - 16.dp, maxWidth - 280.dp - 16.dp)
+                Row(root) {
+                    Box(Modifier.width(board + 16.dp).fillMaxHeight(), contentAlignment = Alignment.Center) { boardSlot(board) }
+                    Column(
+                        Modifier.weight(1f).fillMaxHeight().padding(start = 4.dp, top = 8.dp, end = 12.dp, bottom = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        GameHeader(game, settings, withTimer = true, timerSize = 18.sp, onBack = onBack, onTogglePause = togglePause)
+                        Tools(game, settings, actions, grid = false, rowHeight = 56.dp, modifier = Modifier.fillMaxWidth())
+                        Keypad(game, settings, actions::input, gap = 8.dp, digitSize = 28.sp, modifier = Modifier.fillMaxWidth().weight(1f))
+                    }
+                }
+            }
+
             Posture.InnerLandscape -> {
                 // The board takes the full height (less the header); the controls panel
                 // keeps what's left, but never less than 320 dp.
@@ -285,6 +303,10 @@ private fun previewGame(): Game {
 @Preview(widthDp = 475, heightDp = 751, name = "Cover")
 @Composable
 private fun CoverPreview() = SudokuTheme { GameScreen(previewGame(), Settings(), PreviewActions, null, {}, {}) }
+
+@Preview(widthDp = 751, heightDp = 475, name = "Cover landscape")
+@Composable
+private fun CoverLandscapePreview() = SudokuTheme { GameScreen(previewGame(), Settings(), PreviewActions, null, {}, {}) }
 
 @Preview(widthDp = 933, heightDp = 704, name = "Inner landscape")
 @Composable

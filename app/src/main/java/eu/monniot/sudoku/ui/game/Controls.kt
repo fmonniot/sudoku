@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -91,8 +92,14 @@ fun GameHeader(
             Icon(SudokuIcons.Back, contentDescription = "Back to home", tint = c.text)
         }
         Column(Modifier.weight(1f)) {
-            Text(gameTitle(game), fontFamily = Roboto, fontWeight = FontWeight.Medium, fontSize = 20.sp, lineHeight = 26.sp, color = c.text)
-            Text(gameSubtitle(game, settings), fontFamily = Roboto, fontSize = 13.sp, lineHeight = 18.sp, color = c.muted)
+            Text(
+                gameTitle(game), fontFamily = Roboto, fontWeight = FontWeight.Medium, fontSize = 20.sp, lineHeight = 26.sp,
+                color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                gameSubtitle(game, settings), fontFamily = Roboto, fontSize = 13.sp, lineHeight = 18.sp,
+                color = c.muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
         }
         if (withTimer) {
             if (settings.showTimer) {

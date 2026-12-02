@@ -32,6 +32,7 @@ import java.time.Duration
 /** The Fold 8 windows from the fold8-display skill, as Robolectric qualifiers. */
 enum class Screen(val qualifiers: String) {
     Cover("w475dp-h751dp-port-420dpi"),
+    CoverLandscape("w751dp-h475dp-land-420dpi"),
     InnerLandscape("w933dp-h704dp-land-420dpi"),
     InnerPortrait("w704dp-h933dp-port-420dpi"),
 }
