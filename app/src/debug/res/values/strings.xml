@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Overrides the main app_name so the debug build (eu.monniot.sudoku.debug)
+         can sit next to the release build on the same device and be told apart. -->
+    <string name="app_name">Sudoku Debug</string>
+</resources>
