@@ -92,6 +92,37 @@ fun HomeScreen(
         val currentPosture = posture
         when (currentPosture) {
             Posture.Cover -> CoverHome(game, stats, daily, generating, dailyGenerating, busy, onContinue, onNewGame, onDaily, onStats, onSettings)
+            // The cover's cards and list, in two scrolling columns under one title row.
+            Posture.CoverLandscape -> Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
+                Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Title(28, Modifier.weight(1f))
+                    HeaderIcons(onStats, onSettings)
+                }
+                Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                    Column(
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState())
+                            .padding(top = 4.dp, bottom = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        if (game != null) CoverContinueCard(game, onContinue)
+                        DailyCard(daily, dailyGenerating, busy, onDaily)
+                    }
+                    Column(
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState())
+                            .padding(top = 4.dp, bottom = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        SectionLabel("New game")
+                        NewGameList(stats, generating, onNewGame)
+                    }
+                }
+            }
             Posture.InnerLandscape -> Row(Modifier.fillMaxSize()) {
                 Column(
                     Modifier
@@ -509,5 +540,14 @@ private fun HomeInnerPreview() {
     val today = LocalDate.of(2026, 12, 1)
     SudokuTheme(darkTheme = false) {
         HomeScreen(previewGame(), previewStats(today), today, Difficulty.Hard, false, {}, {}, {}, {}, {})
+    }
+}
+
+@Preview(name = "Home cover landscape", widthDp = 751, heightDp = 475)
+@Composable
+private fun HomeCoverLandscapePreview() {
+    val today = LocalDate.of(2026, 12, 1)
+    SudokuTheme(darkTheme = false) {
+        HomeScreen(previewGame(), previewStats(today), today, null, false, {}, {}, {}, {}, {})
     }
 }

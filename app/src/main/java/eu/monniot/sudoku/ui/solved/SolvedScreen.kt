@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -92,6 +93,7 @@ fun SolvedScreen(
 
     AdaptiveScreen {
         val half = maxWidth / 2
+        val fullWidth = maxWidth
         val fullHeight = maxHeight
         val currentPosture = posture
         when (currentPosture) {
@@ -150,6 +152,55 @@ fun SolvedScreen(
                     }
                 }
             }
+            // The board fills the height on the left; a compact summary and the
+            // buttons on the right, with the comparison as one line, as on the cover.
+            Posture.CoverLandscape -> Row(Modifier.fillMaxSize()) {
+                val board = minOf(fullHeight - 24.dp, fullWidth - 330.dp - 24.dp)
+                Box(Modifier.width(board + 24.dp).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                    SolvedBoard(game, board, SudokuTheme.boardRadius)
+                }
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .verticalScroll(rememberScrollState())
+                        .padding(start = 12.dp, top = 12.dp, end = 16.dp, bottom = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Badge(44.dp, 24.dp)
+                        Column {
+                            Text("Solved", fontFamily = Roboto, fontWeight = FontWeight.Medium, fontSize = 28.sp, lineHeight = 34.sp, color = SudokuTheme.colors.text)
+                            Text(
+                                "${d.name} · ${date.format(shortDate)}", fontFamily = Roboto, fontSize = 14.sp,
+                                color = SudokuTheme.colors.muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                    EqualRow(8.dp, Modifier.fillMaxWidth()) {
+                        for ((label, value) in tiles) StatTile(label, value, Modifier.weight(1f), valueSize = 22.sp, centered = true)
+                    }
+                    Text(
+                        compareLine(d, timeMs, avgOthers, bestOthers),
+                        style = numStyle(14.sp, color = SudokuTheme.colors.muted),
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    PillButton(
+                        "New ${d.name} game",
+                        { start(d) },
+                        Modifier.fillMaxWidth().padding(top = 2.dp),
+                        loading = loadingNew,
+                        enabled = generating == null,
+                    )
+                    EqualRow(8.dp, Modifier.fillMaxWidth()) {
+                        if (next != null) {
+                            SecondaryButton("Try ${next.name}", { start(next) }, Modifier.weight(1f), loading = loadingNext, enabled = generating == null)
+                        }
+                        SecondaryButton("Home", onHome, Modifier.weight(1f))
+                    }
+                }
+            }
             Posture.Cover, Posture.InnerPortrait -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                 val wide = currentPosture == Posture.InnerPortrait
                 Column(
@@ -197,6 +248,7 @@ fun SolvedScreen(
 }
 
 private val longDate = DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.getDefault())
+private val shortDate = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())
 
 private fun compareLine(d: Difficulty, timeMs: Long, avg: Long?, best: Long?): String = when {
     avg == null -> "First ${d.name} game solved"
@@ -321,6 +373,15 @@ private fun SolvedCoverPreview() {
 @Preview(name = "Solved inner", widthDp = 933, heightDp = 704)
 @Composable
 private fun SolvedInnerPreview() {
+    val (game, stats) = previewSolved()
+    SudokuTheme(darkTheme = false) {
+        SolvedScreen(game, stats.records.last(), stats, null, {}, {})
+    }
+}
+
+@Preview(name = "Solved cover landscape", widthDp = 751, heightDp = 475)
+@Composable
+private fun SolvedCoverLandscapePreview() {
     val (game, stats) = previewSolved()
     SudokuTheme(darkTheme = false) {
         SolvedScreen(game, stats.records.last(), stats, null, {}, {})

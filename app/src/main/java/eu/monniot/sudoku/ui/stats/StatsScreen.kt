@@ -85,7 +85,8 @@ fun StatsScreen(
         val fullHeight = maxHeight
         val currentPosture = posture
         when (currentPosture) {
-            Posture.InnerLandscape -> Row(Modifier.fillMaxSize()) {
+            // Both panes scroll, so the short cover landscape window shares this layout.
+            Posture.InnerLandscape, Posture.CoverLandscape -> Row(Modifier.fillMaxSize()) {
                 Column(
                     Modifier
                         .width(half)

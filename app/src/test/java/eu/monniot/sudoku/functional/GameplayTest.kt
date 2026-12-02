@@ -205,8 +205,8 @@ class GameplayTest(private val screen: Screen) {
         app.text("Solved").assertIsDisplayed()
         rule.onNode(hasText("Mistakes") and hasText("1")).assertIsDisplayed()
         rule.onNode(hasText("Hints") and hasText("0")).assertIsDisplayed()
-        // Landscape windows get the two-pane Solved screen, which compares to your personal best.
-        if (screen == Screen.InnerLandscape || screen == Screen.CoverLandscape) rule.onNode(hasText("Personal best")).assertExists()
+        // Only the inner landscape Solved screen has the comparison box; the others show one line.
+        if (screen == Screen.InnerLandscape) rule.onNode(hasText("Personal best")).assertExists()
         else app.text("First Easy game solved").assertExists()
         val records = app.vm.stats.value.records
         assertEquals(1, records.size)

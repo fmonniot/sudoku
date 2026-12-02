@@ -154,10 +154,9 @@ fun GameScreen(
                 }
             }
 
-            Posture.InnerLandscape if maxHeight < 480.dp -> {
-                // A short landscape window, such as the cover screen turned sideways
-                // (~700×400 dp): the board takes the full height and the header moves
-                // into the controls panel, which keeps at least 280 dp.
+            Posture.CoverLandscape -> {
+                // The board takes the full height and the header moves into the
+                // controls panel, which keeps at least 280 dp.
                 val board = min(maxHeight - 16.dp, maxWidth - 280.dp - 16.dp)
                 Row(root) {
                     Box(Modifier.width(board + 16.dp).fillMaxHeight(), contentAlignment = Alignment.Center) { boardSlot(board) }

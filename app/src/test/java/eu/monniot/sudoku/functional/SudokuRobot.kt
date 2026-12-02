@@ -128,9 +128,9 @@ class SudokuRobot(
         waitForGame { it.daily != null }
     }
 
-    /** The Continue card: a round play button on the cover, a "Resume" pill inside. */
+    /** The Continue card: a round play button on the cover (either way up), a "Resume" pill inside. */
     fun resumeFromHome() {
-        if (screen == Screen.Cover) rule.onNodeWithDescription("Resume game").performClick()
+        if (screen == Screen.Cover || screen == Screen.CoverLandscape) rule.onNodeWithDescription("Resume game").performClick()
         else button("Resume").performScrollTo().performClick()
         rule.waitForIdle()
     }
