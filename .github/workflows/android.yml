@@ -1,0 +1,53 @@
+name: Android
+
+# No path filters: Dependabot auto-merge (dependabot-auto-merge.yml) relies on this
+# job being a required check, and a filtered-out run would leave it pending forever.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # needed for git describe in scripts/version.sh
+
+      # Java 21 rather than 17: Robolectric's SDK 36 sandbox needs it, and running
+      # Gradle on it saves the foojay toolchain download for the test tasks.
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Cache Robolectric runtime jars
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: ${{ runner.os }}-robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: ${{ runner.os }}-robolectric-
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+
+      - name: Install Android SDK 37.1
+        run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-37.1"
+
+      - name: Run unit tests
+        run: ./gradlew testDebugUnitTest
+
+      # Builds with R8 minification, which unit tests don't exercise.
+      - name: Assemble release
+        run: ./gradlew :app:assembleRelease
+
+      - name: Run build-logic tests
+        # buildSrc/ (the versionCode derivation) isn't covered by the app's tests.
+        run: ./gradlew -p buildSrc test
