@@ -155,13 +155,14 @@ fun GameScreen(
             }
 
             Posture.InnerLandscape -> {
-                val half = maxWidth / 2
-                val board = min(min(450.dp, half - 16.dp), maxHeight - 52.dp - 8.dp - 16.dp)
+                // The board takes the full height (less the header); the controls panel
+                // keeps what's left, but never less than 320 dp.
+                val board = min(maxHeight - 52.dp - 8.dp - 16.dp, maxWidth - 320.dp - 16.dp)
                 // Timer card 76 + tools 64 + 2 gaps of 16, the rest for 3 rows of keys.
                 val keysHeight = min(92.dp * 3 + 10.dp * 2, maxHeight - 40.dp - 76.dp - 64.dp - 32.dp)
                 Row(root) {
                     Column(
-                        Modifier.width(half).fillMaxHeight().padding(horizontal = 8.dp),
+                        Modifier.width(board + 16.dp).fillMaxHeight().padding(horizontal = 8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
@@ -172,7 +173,7 @@ fun GameScreen(
                         boardSlot(board)
                     }
                     Column(
-                        Modifier.weight(1f).fillMaxHeight().padding(start = 28.dp, top = 20.dp, end = 32.dp, bottom = 20.dp),
+                        Modifier.weight(1f).fillMaxHeight().padding(start = 16.dp, top = 20.dp, end = 24.dp, bottom = 20.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
                     ) {
                         TimerCard(game, settings, togglePause)
@@ -183,21 +184,23 @@ fun GameScreen(
             }
 
             Posture.InnerPortrait -> {
-                // The board sits in the top half, above the hinge; the controls below it.
-                val top = hingeY.coerceIn(maxHeight * 0.4f, maxHeight * 0.6f)
-                val board = min(min(410.dp, maxWidth - 32.dp), top - 16.dp)
+                // The controls below keep a fixed height; the board above gets the rest.
+                // Padding 4 + header 52 + gap 8 + keys (3 × 68 + 2 × 10) + padding 8.
+                val keysHeight = 68.dp * 3 + 10.dp * 2
+                val controls = 4.dp + 52.dp + 8.dp + keysHeight + 8.dp
+                val board = min(maxWidth - 32.dp, maxHeight - controls - 8.dp)
                 Column(root) {
-                    Box(Modifier.fillMaxWidth().height(top), contentAlignment = Alignment.Center) { boardSlot(board) }
+                    Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { boardSlot(board) }
                     Column(
-                        Modifier.weight(1f).fillMaxWidth().padding(start = 24.dp, top = 28.dp, end = 24.dp, bottom = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        Modifier.fillMaxWidth().padding(start = 24.dp, top = 4.dp, end = 24.dp, bottom = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         GameHeader(game, settings, withTimer = true, timerSize = 20.sp, onBack = onBack, onTogglePause = togglePause)
                         Row(
-                            Modifier.fillMaxWidth().height(80.dp * 3 + 10.dp * 2),
+                            Modifier.fillMaxWidth().height(keysHeight),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            Tools(game, settings, actions, grid = true, modifier = Modifier.width(200.dp).fillMaxHeight())
+                            Tools(game, settings, actions, grid = true, modifier = Modifier.width(180.dp).fillMaxHeight())
                             Keypad(game, settings, actions::input, gap = 10.dp, digitSize = 32.sp, modifier = Modifier.weight(1f).fillMaxHeight())
                         }
                     }

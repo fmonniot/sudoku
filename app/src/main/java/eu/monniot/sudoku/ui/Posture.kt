@@ -10,9 +10,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.monniot.sudoku.ui.theme.SudokuTheme
 
@@ -25,10 +22,10 @@ enum class Posture {
     /** Cover screen: one column. */
     Cover,
 
-    /** Inner screen, landscape: two side-by-side halves split at the hinge. */
+    /** Inner screen, landscape: two side-by-side panes. */
     InnerLandscape,
 
-    /** Inner screen, portrait or tabletop: two stacked halves split at the hinge. */
+    /** Inner screen, portrait: two stacked panes. */
     InnerPortrait;
 
     val isInner: Boolean get() = this != Cover
@@ -37,11 +34,6 @@ enum class Posture {
 class ScreenScope(
     private val box: BoxWithConstraintsScope,
     val posture: Posture,
-    /**
-     * Distance from the top of the content area to the hinge (the vertical middle of
-     * the window). Only meaningful for [Posture.InnerPortrait].
-     */
-    val hingeY: Dp,
 ) : BoxWithConstraintsScope by box
 
 /**
@@ -50,9 +42,6 @@ class ScreenScope(
  */
 @Composable
 fun AdaptiveScreen(content: @Composable ScreenScope.() -> Unit) {
-    val windowHeightPx = LocalWindowInfo.current.containerSize.height
-    val density = LocalDensity.current
-    val topInset = WindowInsets.safeDrawing.getTop(density)
     Box(
         Modifier
             .fillMaxSize()
@@ -68,8 +57,7 @@ fun AdaptiveScreen(content: @Composable ScreenScope.() -> Unit) {
                 maxWidth >= maxHeight -> Posture.InnerLandscape
                 else -> Posture.InnerPortrait
             }
-            val hingeY = with(density) { (windowHeightPx / 2 - topInset).coerceAtLeast(0).toDp() }
-            ScreenScope(this, posture, hingeY).content()
+            ScreenScope(this, posture).content()
         }
     }
 }
