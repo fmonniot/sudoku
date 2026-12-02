@@ -98,13 +98,18 @@ fun HomeScreen(
                     Title(28, Modifier.weight(1f))
                     HeaderIcons(onStats, onSettings)
                 }
+                // The "New game" label sits on its own row so both columns' cards start level.
+                Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                    Spacer(Modifier.weight(1f))
+                    SectionLabel("New game", Modifier.weight(1f))
+                }
                 Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                     Column(
                         Modifier
                             .weight(1f)
                             .fillMaxHeight()
                             .verticalScroll(rememberScrollState())
-                            .padding(top = 4.dp, bottom = 12.dp),
+                            .padding(bottom = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         if (game != null) CoverContinueCard(game, onContinue)
@@ -115,10 +120,8 @@ fun HomeScreen(
                             .weight(1f)
                             .fillMaxHeight()
                             .verticalScroll(rememberScrollState())
-                            .padding(top = 4.dp, bottom = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                            .padding(bottom = 12.dp),
                     ) {
-                        SectionLabel("New game")
                         NewGameList(stats, generating, onNewGame)
                     }
                 }
