@@ -154,27 +154,36 @@ fun GameScreen(
                 }
             }
 
-            Posture.InnerLandscape -> {
-                val half = maxWidth / 2
-                val board = min(min(450.dp, half - 16.dp), maxHeight - 52.dp - 8.dp - 16.dp)
-                // Timer card 76 + tools 64 + 2 gaps of 16, the rest for 3 rows of keys.
-                val keysHeight = min(92.dp * 3 + 10.dp * 2, maxHeight - 40.dp - 76.dp - 64.dp - 32.dp)
+            Posture.CoverLandscape -> {
+                // The board takes the full height and the header moves into the
+                // controls panel, which keeps at least 280 dp.
+                val board = min(maxHeight - 16.dp, maxWidth - 280.dp - 16.dp)
                 Row(root) {
+                    Box(Modifier.width(board + 16.dp).fillMaxHeight(), contentAlignment = Alignment.Center) { boardSlot(board) }
                     Column(
-                        Modifier.width(half).fillMaxHeight().padding(horizontal = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
-                        horizontalAlignment = Alignment.CenterHorizontally,
+                        Modifier.weight(1f).fillMaxHeight().padding(start = 4.dp, top = 8.dp, end = 12.dp, bottom = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        GameHeader(
-                            game, settings, withTimer = false, timerSize = 18.sp, onBack = onBack, onTogglePause = togglePause,
-                            modifier = Modifier.width(board),
-                        )
-                        boardSlot(board)
+                        GameHeader(game, settings, withTimer = true, timerSize = 18.sp, onBack = onBack, onTogglePause = togglePause)
+                        Tools(game, settings, actions, grid = false, rowHeight = 56.dp, modifier = Modifier.fillMaxWidth())
+                        Keypad(game, settings, actions::input, gap = 8.dp, digitSize = 28.sp, modifier = Modifier.fillMaxWidth().weight(1f))
                     }
+                }
+            }
+
+            Posture.InnerLandscape -> {
+                // As on the cover in landscape, the header lives in the controls panel
+                // and the board gets the rest of the window; the panel keeps at least 300 dp.
+                val board = min(maxHeight - 16.dp, maxWidth - 300.dp - 16.dp)
+                // Header 52 + timer card 76 + tools 64 + 3 gaps of 16, the rest for 3 rows of keys.
+                val keysHeight = min(92.dp * 3 + 10.dp * 2, maxHeight - 40.dp - 52.dp - 76.dp - 64.dp - 48.dp)
+                Row(root) {
+                    Box(Modifier.width(board + 16.dp).fillMaxHeight(), contentAlignment = Alignment.Center) { boardSlot(board) }
                     Column(
-                        Modifier.weight(1f).fillMaxHeight().padding(start = 28.dp, top = 20.dp, end = 32.dp, bottom = 20.dp),
+                        Modifier.weight(1f).fillMaxHeight().padding(start = 12.dp, top = 20.dp, end = 20.dp, bottom = 20.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
                     ) {
+                        GameHeader(game, settings, withTimer = false, timerSize = 18.sp, onBack = onBack, onTogglePause = togglePause)
                         TimerCard(game, settings, togglePause)
                         Tools(game, settings, actions, grid = false, rowHeight = 64.dp, modifier = Modifier.fillMaxWidth())
                         Keypad(game, settings, actions::input, gap = 10.dp, digitSize = 36.sp, modifier = Modifier.fillMaxWidth().height(keysHeight))
@@ -183,21 +192,23 @@ fun GameScreen(
             }
 
             Posture.InnerPortrait -> {
-                // The board sits in the top half, above the hinge; the controls below it.
-                val top = hingeY.coerceIn(maxHeight * 0.4f, maxHeight * 0.6f)
-                val board = min(min(410.dp, maxWidth - 32.dp), top - 16.dp)
+                // The controls below keep a fixed height; the board above gets the rest.
+                // Padding 4 + header 52 + gap 8 + keys (3 × 68 + 2 × 10) + padding 8.
+                val keysHeight = 68.dp * 3 + 10.dp * 2
+                val controls = 4.dp + 52.dp + 8.dp + keysHeight + 8.dp
+                val board = min(maxWidth - 32.dp, maxHeight - controls - 8.dp)
                 Column(root) {
-                    Box(Modifier.fillMaxWidth().height(top), contentAlignment = Alignment.Center) { boardSlot(board) }
+                    Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { boardSlot(board) }
                     Column(
-                        Modifier.weight(1f).fillMaxWidth().padding(start = 24.dp, top = 28.dp, end = 24.dp, bottom = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        Modifier.fillMaxWidth().padding(start = 24.dp, top = 4.dp, end = 24.dp, bottom = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         GameHeader(game, settings, withTimer = true, timerSize = 20.sp, onBack = onBack, onTogglePause = togglePause)
                         Row(
-                            Modifier.fillMaxWidth().height(80.dp * 3 + 10.dp * 2),
+                            Modifier.fillMaxWidth().height(keysHeight),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            Tools(game, settings, actions, grid = true, modifier = Modifier.width(200.dp).fillMaxHeight())
+                            Tools(game, settings, actions, grid = true, modifier = Modifier.width(180.dp).fillMaxHeight())
                             Keypad(game, settings, actions::input, gap = 10.dp, digitSize = 32.sp, modifier = Modifier.weight(1f).fillMaxHeight())
                         }
                     }
@@ -282,6 +293,10 @@ private fun previewGame(): Game {
 @Preview(widthDp = 475, heightDp = 751, name = "Cover")
 @Composable
 private fun CoverPreview() = SudokuTheme { GameScreen(previewGame(), Settings(), PreviewActions, null, {}, {}) }
+
+@Preview(widthDp = 751, heightDp = 475, name = "Cover landscape")
+@Composable
+private fun CoverLandscapePreview() = SudokuTheme { GameScreen(previewGame(), Settings(), PreviewActions, null, {}, {}) }
 
 @Preview(widthDp = 933, heightDp = 704, name = "Inner landscape")
 @Composable

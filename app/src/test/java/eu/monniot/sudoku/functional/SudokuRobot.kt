@@ -32,6 +32,7 @@ import java.time.Duration
 /** The Fold 8 windows from the fold8-display skill, as Robolectric qualifiers. */
 enum class Screen(val qualifiers: String) {
     Cover("w475dp-h751dp-port-420dpi"),
+    CoverLandscape("w751dp-h475dp-land-420dpi"),
     InnerLandscape("w933dp-h704dp-land-420dpi"),
     InnerPortrait("w704dp-h933dp-port-420dpi"),
 }
@@ -127,9 +128,9 @@ class SudokuRobot(
         waitForGame { it.daily != null }
     }
 
-    /** The Continue card: a round play button on the cover, a "Resume" pill inside. */
+    /** The Continue card: a round play button on the cover (either way up), a "Resume" pill inside. */
     fun resumeFromHome() {
-        if (screen == Screen.Cover) rule.onNodeWithDescription("Resume game").performClick()
+        if (screen == Screen.Cover || screen == Screen.CoverLandscape) rule.onNodeWithDescription("Resume game").performClick()
         else button("Resume").performScrollTo().performClick()
         rule.waitForIdle()
     }
