@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Debug launcher icon: same grid as release, amber instead of blue, so the two
+         installs are easy to tell apart on the home screen. -->
+    <color name="ic_bg">#FFDDB8</color>
+    <color name="ic_fg">#8A5100</color>
+</resources>
